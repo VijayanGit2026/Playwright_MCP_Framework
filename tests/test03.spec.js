@@ -5,7 +5,9 @@ import { dirname } from "node:path";
 
 import { test } from "../fixtures/fixtureFile.js";
 import userData from "../testData/user.json" with { type: "json" };
-import "../Hooks/hooks.js";
+import { registerHooks } from "../Hooks/hooks.js";
+
+registerHooks(test);
 import { logger } from "../utils/loggerUtils.js";
 
 async function attachScreenshot(page, testInfo, name) {

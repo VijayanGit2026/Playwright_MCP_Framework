@@ -1,8 +1,6 @@
 export function logger(message) {
-  //   console.log([`${new Date().toLocaleDateString()} : ${message}`]);
-
-  const date = new Date();
-  console.log(
-    `${date.toLocaleDateString("en-GB")} ${date.toLocaleTimeString("en-GB")} : ${message}`,
-  );
+  const timestamp = new Date().toISOString();
+  const worker = process.env.TEST_WORKER_INDEX;
+  const workerLabel = worker === undefined ? "main" : `worker-${worker}`;
+  console.log(`${timestamp} [${workerLabel}] ${message}`);
 }

@@ -1,6 +1,3 @@
 export async function waitForElement(locator) {
-    await locator.waitFor({
-        state: "visible",
-        timeout: 60000
-    });
+    await locator.waitFor({ state: "visible" });
 }
