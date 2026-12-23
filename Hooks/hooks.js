@@ -22,9 +22,6 @@ export function registerHooks(test) {
       });
 
       logger(`Current URL: ${page.url()}`);
-      logger(
-        `Navigation response: ${response ? response.status() : "No response"}`
-      );
 
       if (!response) {
         throw new Error("Navigation returned no HTTP response.");

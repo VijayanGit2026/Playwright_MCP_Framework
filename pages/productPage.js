@@ -12,6 +12,9 @@ export class ProductPage extends BaseClass {
 
         // Product cards and selected-product controls
         this.productCards = this.productPageValue.locator(".inventory_item");
+        this.productNames = this.productPageValue.locator(
+            ".inventory_item_name"
+        );
         this.backpack = this.getProduct("Sauce Labs Backpack");
         this.addToCartBtn = this.backpack.getByRole("button", {
             name: "Add to cart"
@@ -43,6 +46,82 @@ export class ProductPage extends BaseClass {
         return this.productCards.filter({
             has: this.productPageValue.getByText(productName, { exact: true })
         });
+    }
+
+    async getDisplayedProductNames() {
+        return await this.productNames.allTextContents();
+    }
+
+    async getDisplayedProductPrices() {
+        const productCards = await this.productCards.all();
+        const pricesByName = {};
+
+        for (const productCard of productCards) {
+            const productName = (
+                await productCard.locator(".inventory_item_name").textContent()
+            ).trim();
+            const priceText = (
+                await productCard.locator(".inventory_item_price").textContent()
+            ).trim();
+            const priceMatch = priceText.match(/^\$(\d+\.\d{2})$/);
+
+            if (!priceMatch) {
+                throw new Error(
+                    `Invalid price text for ${productName}: ${priceText}`
+                );
+            }
+
+            const price = Number(priceMatch[1]);
+
+            if (!Number.isFinite(price)) {
+                throw new Error(
+                    `Unable to parse price for ${productName}: ${priceText}`
+                );
+            }
+
+            pricesByName[productName] = price;
+        }
+
+        return pricesByName;
+    }
+
+    async getDisplayedProductDescriptions() {
+        const productCards = await this.productCards.all();
+        const descriptionsByName = {};
+
+        for (const productCard of productCards) {
+            const productName = (
+                await productCard.locator(".inventory_item_name").textContent()
+            ).trim();
+            const description = (
+                await productCard.locator(".inventory_item_desc").textContent()
+            ).trim();
+
+            descriptionsByName[productName] = description;
+        }
+
+        return descriptionsByName;
+    }
+
+    async getDisplayedProductImages() {
+        const productCards = await this.productCards.all();
+        const imagesByName = {};
+
+        for (const productCard of productCards) {
+            const productName = (
+                await productCard.locator(".inventory_item_name").textContent()
+            ).trim();
+            const image = productCard.locator(".inventory_item_img img");
+            const imageProperties = await image.evaluate((element) => ({
+                src: element.src,
+                complete: element.complete,
+                naturalWidth: element.naturalWidth
+            }));
+
+            imagesByName[productName] = imageProperties;
+        }
+
+        return imagesByName;
     }
 
     async addProductToCart(productName) {

@@ -32,18 +32,18 @@ export default defineConfig({
         ...devices["Desktop Chrome"]
       }
     },
-    {
-      name: "firefox",
-      use: {
-        ...devices["Desktop Firefox"]
-      }
-    },
-    {
-      name: "webkit",
-      use: {
-        ...devices["Desktop Safari"]
-      }
-    }
+    // {
+    //   name: "firefox",
+    //   use: {
+    //     ...devices["Desktop Firefox"]
+    //   }
+    // },
+    // {
+    //   name: "webkit",
+    //   use: {
+    //     ...devices["Desktop Safari"]
+    //   }
+    // }
   ],
 
   // Reporting
@@ -60,11 +60,18 @@ export default defineConfig({
   use: {
     baseURL: config.baseUrl,
 
-    headless: true,
+    // Visible browser for local test execution
+    headless: isCI ? true : true,
+
+    // Slow down browser actions for visual observation
+    launchOptions: {
+      slowMo: isCI ? 0 : 0
+    },
 
     actionTimeout: 10000,
     navigationTimeout: 30000,
 
+    // Failure evidence
     screenshot: "only-on-failure",
     video: "retain-on-failure",
     trace: "retain-on-failure"

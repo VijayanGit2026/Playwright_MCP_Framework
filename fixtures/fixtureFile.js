@@ -2,6 +2,7 @@
 
 import { LoginPage } from "../pages/loginPage.js";
 import { ProductPage } from "../pages/productPage.js";
+import { ProductDetailsPage } from "../pages/productDetailsPage.js";
 import { CartPage } from "../pages/cartPage.js";
 import { CheckoutPage } from "../pages/checkoutPage.js";
 import { CheckoutOverviewPage } from "../pages/checkoutOverviewPage.js";
@@ -16,6 +17,11 @@ export const test = base.extend({
   productPage: async ({ page }, use) => {
     const productPage = new ProductPage(page);
     await use(productPage);
+  },
+
+  productDetailsPage: async ({ page }, use) => {
+    const productDetailsPage = new ProductDetailsPage(page);
+    await use(productDetailsPage);
   },
 
   cartPage: async ({ page }, use) => {
