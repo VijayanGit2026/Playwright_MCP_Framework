@@ -86,6 +86,8 @@ export class ProductPage extends BaseClass {
     }
 
     async getDisplayedProductDescriptions() {
+        await this.productCards.first().waitFor({ state: "visible" });
+
         const productCards = await this.productCards.all();
         const descriptionsByName = {};
 
@@ -112,11 +114,26 @@ export class ProductPage extends BaseClass {
                 await productCard.locator(".inventory_item_name").textContent()
             ).trim();
             const image = productCard.locator(".inventory_item_img img");
-            const imageProperties = await image.evaluate((element) => ({
-                src: element.src,
-                complete: element.complete,
-                naturalWidth: element.naturalWidth
-            }));
+            const imageProperties = await image.evaluate(async (element) => {
+                if (!element.complete) {
+                    await new Promise((resolve, reject) => {
+                        element.addEventListener("load", resolve, {
+                            once: true
+                        });
+                        element.addEventListener(
+                            "error",
+                            () => reject(new Error("Product image failed to load")),
+                            { once: true }
+                        );
+                    });
+                }
+
+                return {
+                    src: element.src,
+                    complete: element.complete,
+                    naturalWidth: element.naturalWidth
+                };
+            });
 
             imagesByName[productName] = imageProperties;
         }

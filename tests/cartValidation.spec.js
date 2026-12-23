@@ -228,6 +228,7 @@ test("CART-06: Verify cart product prices", async ({
   await productPage.openCart();
 
   await expect(page).toHaveURL(/\/cart\.html$/);
+  await expect(cartPage.cartItems).toHaveCount(expectedNames.length);
 
   const actualPrices = await cartPage.getCartItemPrices();
 
