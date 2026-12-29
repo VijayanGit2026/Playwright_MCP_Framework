@@ -15,6 +15,20 @@ export class CheckoutCompletePage extends BaseClass {
             "Thank you for your order!"
         );
 
+        this.confirmationImage = this.checkoutCompletePageValue.getByRole(
+            "img",
+            {
+                name: "Pony Express"
+            }
+        );
+
+        this.cartBadge = this.checkoutCompletePageValue.locator(
+            '[data-test="shopping-cart-badge"]'
+        );
+        this.cartIcon = this.checkoutCompletePageValue.locator(
+            '[data-test="shopping-cart-link"]'
+        );
+
         this.backHomeBtn = this.checkoutCompletePageValue.getByRole("button", {
             name: "Back Home"
         });
@@ -31,5 +45,13 @@ export class CheckoutCompletePage extends BaseClass {
         await this.clickIt(this.generatePdfBtn);
 
         return await downloadPromise;
+    }
+
+    async backHome() {
+        await this.clickIt(this.backHomeBtn);
+    }
+
+    async openCart() {
+        await this.clickIt(this.cartIcon);
     }
 }

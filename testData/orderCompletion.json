@@ -1,0 +1,16 @@
+{
+  "firstOrderItems": [
+    "Sauce Labs Backpack"
+  ],
+  "secondOrderItems": [
+    "Sauce Labs Bike Light"
+  ],
+  "threeItems": [
+    "Sauce Labs Backpack",
+    "Sauce Labs Bike Light",
+    "Sauce Labs Bolt T-Shirt"
+  ],
+  "cancelFlowItems": [
+    "Sauce Labs Onesie"
+  ]
+}
