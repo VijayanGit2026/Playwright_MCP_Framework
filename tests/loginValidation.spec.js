@@ -208,6 +208,9 @@ test("LOG-15: browser back after logout does not restore inventory", async ({
 
   await expect(page).toHaveURL(new URL("/", config.baseUrl).toString());
   await expect(loginPage.userInput).toBeVisible();
+  await expect(loginPage.errorMessage).toHaveText(
+    "Epic sadface: You can only access '/inventory.html' when you are logged in."
+  );
 });
 
 test("LOG-16: valid username and password with leading or trailing spaces are rejected", async ({
