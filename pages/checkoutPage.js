@@ -18,6 +18,13 @@ export class CheckoutPage extends BaseClass {
         this.continueBtn = this.checkoutPageValue.getByRole("button", {
             name: "Continue"
         });
+        this.cancelBtn = this.checkoutPageValue.getByRole("button", {
+            name: "Cancel"
+        });
+        this.errorMessage = this.checkoutPageValue.locator(
+            '[data-test="error"]'
+        );
+        this.errorCloseButton = this.errorMessage.locator("button");
     }
 
     async fillCheckoutDetails(firstName, lastName, postalCode) {
@@ -28,5 +35,13 @@ export class CheckoutPage extends BaseClass {
 
     async continueCheckout() {
         await this.clickIt(this.continueBtn);
+    }
+
+    async cancelCheckout() {
+        await this.clickIt(this.cancelBtn);
+    }
+
+    async closeError() {
+        await this.clickIt(this.errorCloseButton);
     }
 }
