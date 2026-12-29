@@ -11,6 +11,7 @@ export class LoginPage extends BaseClass {
         this.passInput = this.loginPageValue.locator("#password");
         this.lgnBtn = this.loginPageValue.locator("#login-button");
         this.errorMessage = this.loginPageValue.locator('[data-test="error"]');
+        this.errorCloseButton = this.errorMessage.locator("button");
     }
 
     async login(username, password) {
