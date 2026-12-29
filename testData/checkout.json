@@ -1,0 +1,26 @@
+{
+  "valid": {
+    "firstName": "John",
+    "lastName": "Smith",
+    "postalCode": "508012"
+  },
+  "special": {
+    "firstName": "@#$%",
+    "lastName": "@#$%",
+    "postalCode": "@#$%"
+  },
+  "numeric": {
+    "firstName": "12345",
+    "lastName": "12345",
+    "postalCode": "508012"
+  },
+  "spaces": {
+    "firstName": "   ",
+    "lastName": "   ",
+    "postalCode": "   "
+  },
+  "long": {
+    "character": "A",
+    "length": 200
+  }
+}
