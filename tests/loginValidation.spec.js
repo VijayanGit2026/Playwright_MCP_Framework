@@ -138,3 +138,163 @@ test("LOG-13: login after logout", async ({
   await expect(page).toHaveURL(/\/inventory\.html$/);
   await expect(productPage.productTitle).toBeVisible();
 });
+
+test("LOG-08: problem user logs in and reaches inventory", async ({
+  page,
+  loginPage,
+  productPage
+}) => {
+  await loginPage.login(
+    userData.problem.username,
+    userData.problem.password
+  );
+
+  await expect(page).toHaveURL(/\/inventory\.html$/);
+  await expect(productPage.productTitle).toBeVisible();
+});
+
+test("LOG-09: performance glitch user reaches inventory within current timeouts", async ({
+  page,
+  loginPage,
+  productPage
+}) => {
+  await loginPage.login(
+    userData.performanceGlitch.username,
+    userData.performanceGlitch.password
+  );
+
+  await expect(page).toHaveURL(/\/inventory\.html$/);
+  await expect(productPage.productTitle).toBeVisible();
+});
+
+test("LOG-11: error close button removes the error", async ({
+  page,
+  loginPage
+}) => {
+  await loginPage.login(
+    userData.invalidUsername.username,
+    userData.invalidUsername.password
+  );
+
+  await expect(page).toHaveURL(new URL("/", config.baseUrl).toString());
+  await expect(loginPage.errorMessage).toHaveText(
+    invalidCredentialsMessage
+  );
+
+  await loginPage.errorCloseButton.click();
+
+  await expect(loginPage.errorMessage).toBeHidden();
+});
+
+test("LOG-12: password field is masked", async ({ loginPage }) => {
+  await expect(loginPage.passInput).toHaveAttribute("type", "password");
+});
+
+test("LOG-15: browser back after logout does not restore inventory", async ({
+  page,
+  loginPage,
+  productPage
+}) => {
+  await loginPage.login(
+    userData.valid.username,
+    userData.valid.password
+  );
+  await expect(page).toHaveURL(/\/inventory\.html$/);
+
+  await productPage.logout();
+  await expect(page).toHaveURL(new URL("/", config.baseUrl).toString());
+
+  await page.goBack({ waitUntil: "domcontentloaded" });
+
+  await expect(page).toHaveURL(new URL("/", config.baseUrl).toString());
+  await expect(loginPage.userInput).toBeVisible();
+  await expect(loginPage.errorMessage).toHaveText(
+    "Epic sadface: You can only access '/inventory.html' when you are logged in."
+  );
+});
+
+test("LOG-16: valid username and password with leading or trailing spaces are rejected", async ({
+  page,
+  loginPage
+}) => {
+  await loginPage.login(
+    ` ${userData.valid.username} `,
+    userData.valid.password
+  );
+
+  await expect(page).toHaveURL(new URL("/", config.baseUrl).toString());
+  await expect(loginPage.errorMessage).toHaveText(
+    invalidCredentialsMessage
+  );
+
+  await loginPage.errorCloseButton.click();
+  await expect(loginPage.errorMessage).toBeHidden();
+
+  await loginPage.login(
+    userData.valid.username,
+    ` ${userData.valid.password} `
+  );
+
+  await expect(page).toHaveURL(new URL("/", config.baseUrl).toString());
+  await expect(loginPage.errorMessage).toHaveText(
+    invalidCredentialsMessage
+  );
+});
+
+test("LOG-17: double-clicking Login with valid credentials ends on inventory with no error", async ({
+  page,
+  loginPage,
+  productPage
+}) => {
+  await loginPage.userInput.fill(userData.valid.username);
+  await loginPage.passInput.fill(userData.valid.password);
+  await loginPage.lgnBtn.dblclick({ delay: 0 });
+
+  await expect(page).toHaveURL(/\/inventory\.html$/);
+  await expect(productPage.productTitle).toBeVisible();
+  await expect(loginPage.errorMessage).toHaveCount(0);
+});
+
+test("LOG-18: malicious input shows credentials error and does not log in", async ({
+  page,
+  loginPage
+}) => {
+  const maliciousInputs = [
+    "<script>alert(1)</script>",
+    "' OR '1'='1"
+  ];
+
+  for (const maliciousInput of maliciousInputs) {
+    await loginPage.login(
+      maliciousInput,
+      userData.valid.password
+    );
+
+    await expect(page).toHaveURL(
+      new URL("/", config.baseUrl).toString()
+    );
+    await expect(loginPage.errorMessage).toHaveText(
+      invalidCredentialsMessage
+    );
+
+    await loginPage.errorCloseButton.click();
+    await expect(loginPage.errorMessage).toBeHidden();
+  }
+});
+
+test("LOG-20: page reload after login keeps the user on inventory", async ({
+  page,
+  loginPage,
+  productPage
+}) => {
+  await loginPage.login(
+    userData.valid.username,
+    userData.valid.password
+  );
+  await expect(page).toHaveURL(/\/inventory\.html$/);
+
+  await page.reload();
+
+  await expect(page).toHaveURL(/\/inventory\.html$/);
+  await expect(productPage.productTitle).toBeVisible();
+});
