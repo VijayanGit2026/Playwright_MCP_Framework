@@ -5,7 +5,7 @@ import { config } from "./config/configReader.js";
 const isCI = process.env.CI === "true";
 
 export default defineConfig({
-  // Test location
+  // Test locations
   testDir: "./tests",
 
   // Execution settings
