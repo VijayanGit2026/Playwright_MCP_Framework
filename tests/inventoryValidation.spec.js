@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import { test } from "../fixtures/fixtureFile.js";
 import userData from "../testData/user.json" with { type: "json" };
 import productData from "../testData/products.json" with { type: "json" };
+import checkoutData from "../testData/checkout.json" with { type: "json" };
 import { registerHooks } from "../Hooks/hooks.js";
 
 registerHooks(test);
@@ -786,4 +787,210 @@ test("INV-20: Verify inventory after refresh", async ({
   await productPage.sortProducts("az");
   await expect(productPage.productSort).toHaveValue("az");
   await expect(productPage.cartIcon).toBeVisible();
+});
+
+test("INV-21a: Verify error-user login and catalog", async ({
+  page,
+  loginPage,
+  productPage
+}) => {
+  await loginPage.login(
+    userData.error.username,
+    userData.error.password
+  );
+
+  await expect(page).toHaveURL(/\/inventory\.html$/);
+  await expect(productPage.productTitle).toBeVisible();
+  await expect(productPage.productCards).toHaveCount(6);
+
+  const actualNames = await productPage.getDisplayedProductNames();
+  const actualPrices = await productPage.getDisplayedProductPrices();
+  const actualImages = await productPage.getDisplayedProductImages();
+
+  await expect(actualNames).toEqual(productData.names);
+  await expect(Object.keys(actualPrices)).toEqual(productData.names);
+  await expect(Object.keys(actualImages)).toEqual(productData.names);
+
+  for (const productName of productData.names) {
+    await expect(
+      actualPrices[productName],
+      `${productName}: error-user price should match standard`
+    ).toBe(productData.prices[productName]);
+    await expect(
+      actualImages[productName].src,
+      `${productName}: error-user image source should be present`
+    ).not.toBe("");
+    await expect(
+      actualImages[productName].complete,
+      `${productName}: error-user image should finish loading`
+    ).toBe(true);
+    await expect(
+      actualImages[productName].naturalWidth,
+      `${productName}: error-user image natural width should be greater than zero`
+    ).toBeGreaterThan(0);
+  }
+});
+
+test("INV-21b: Verify error-user sorting shows an alert", async ({
+  page,
+  loginPage,
+  productPage
+}) => {
+  await loginPage.login(
+    userData.error.username,
+    userData.error.password
+  );
+  await expect(page).toHaveURL(/\/inventory\.html$/);
+  await expect(productPage.productTitle).toBeVisible();
+  await expect(productPage.productCards).toHaveCount(6);
+
+  let dialogMessage = null;
+  const dialogHandler = async (dialog) => {
+    dialogMessage = dialog.message();
+    await dialog.accept();
+  };
+
+  page.on("dialog", dialogHandler);
+  await productPage.sortProducts("za");
+  page.removeListener("dialog", dialogHandler);
+
+  test.fail(true, "error_user sorting alert defect");
+  await expect
+    .poll(() => dialogMessage, { timeout: 5000 })
+    .toBeNull();
+});
+
+test("INV-21c: Verify error-user Add fails for Bolt T-Shirt", async ({
+  page,
+  loginPage,
+  productPage
+}) => {
+  const productName = "Sauce Labs Bolt T-Shirt";
+
+  await loginPage.login(
+    userData.error.username,
+    userData.error.password
+  );
+  await expect(page).toHaveURL(/\/inventory\.html$/);
+  await expect(productPage.productTitle).toBeVisible();
+  await expect(productPage.productCards).toHaveCount(6);
+  await expect(
+    productPage.getProduct(productName).getByRole("button", {
+      name: "Add to cart"
+    })
+  ).toBeVisible();
+
+  await productPage.addProductToCart(productName);
+
+  test.fail(true, "error_user Bolt T-Shirt Add defect");
+  await expect(
+    productPage.getProduct(productName).getByRole("button", {
+      name: "Remove"
+    }),
+    `${productName}: Add should change button to Remove`
+  ).toBeVisible({ timeout: 5000 });
+});
+
+test("INV-21d: Verify error-user Remove fails for Backpack", async ({
+  page,
+  loginPage,
+  productPage
+}) => {
+  const productName = "Sauce Labs Backpack";
+
+  await loginPage.login(
+    userData.error.username,
+    userData.error.password
+  );
+  await expect(page).toHaveURL(/\/inventory\.html$/);
+  await expect(productPage.productTitle).toBeVisible();
+  await expect(productPage.productCards).toHaveCount(6);
+
+  await productPage.addProductToCart(productName);
+  await expect(productPage.cartBadge).toHaveText("1");
+  await expect(
+    productPage.getProduct(productName).getByRole("button", {
+      name: "Remove"
+    })
+  ).toBeVisible();
+
+  await productPage.removeProductFromCart(productName);
+
+  test.fail(true, "error_user Backpack Remove defect");
+  await expect(
+    productPage.getProduct(productName).getByRole("button", {
+      name: "Add to cart"
+    }),
+    `${productName}: Remove should change button to Add to cart`
+  ).toBeVisible({ timeout: 5000 });
+});
+
+test("INV-21e: Verify error-user Finish does not complete the order", async ({
+  page,
+  loginPage,
+  productPage,
+  cartPage,
+  checkoutPage,
+  checkoutOverviewPage
+}) => {
+  const productName = "Sauce Labs Backpack";
+
+  await loginPage.login(
+    userData.error.username,
+    userData.error.password
+  );
+  await expect(page).toHaveURL(/\/inventory\.html$/);
+  await expect(productPage.productTitle).toBeVisible();
+  await expect(productPage.productCards).toHaveCount(6);
+
+  await productPage.addProductToCart(productName);
+  await expect(productPage.cartBadge).toHaveText("1");
+  await productPage.openCart();
+  await expect(page).toHaveURL(/\/cart\.html$/);
+  await expect(cartPage.cartItems).toHaveCount(1);
+  await cartPage.checkout();
+  await expect(page).toHaveURL(/\/checkout-step-one\.html$/);
+
+  await checkoutPage.fillCheckoutDetails(
+    checkoutData.valid.firstName,
+    checkoutData.valid.lastName,
+    checkoutData.valid.postalCode
+  );
+  await checkoutPage.continueCheckout();
+  await expect(page).toHaveURL(/\/checkout-step-two\.html$/);
+  await expect(checkoutOverviewPage.overviewTitle).toBeVisible();
+
+  await checkoutOverviewPage.finishOrder();
+
+  test.fail(true, "error_user Finish defect");
+  await expect(page, "Finish should reach checkout complete").toHaveURL(
+    /\/checkout-complete\.html$/,
+    { timeout: 5000 }
+  );
+});
+
+test("INV-21f: Verify error-user Last Name stays empty", async ({
+  page,
+  loginPage,
+  checkoutPage
+}) => {
+  await loginPage.login(
+    userData.error.username,
+    userData.error.password
+  );
+  await expect(page).toHaveURL(/\/inventory\.html$/);
+
+  await page.goto("/checkout-step-one.html");
+  await expect(page).toHaveURL(/\/checkout-step-one\.html$/);
+  await checkoutPage.fillCheckoutDetails(
+    checkoutData.valid.firstName,
+    checkoutData.valid.lastName,
+    checkoutData.valid.postalCode
+  );
+
+  test.fail(true, "error_user Last Name defect");
+  await expect(checkoutPage.lastName).toHaveValue(
+    checkoutData.valid.lastName,
+    { timeout: 5000 }
+  );
 });
