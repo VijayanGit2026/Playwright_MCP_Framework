@@ -1,0 +1,11 @@
+{
+  "twoItems": [
+    "Sauce Labs Backpack",
+    "Sauce Labs Bike Light"
+  ],
+  "protectedPaths": [
+    "/inventory.html",
+    "/cart.html",
+    "/checkout-step-one.html"
+  ]
+}
