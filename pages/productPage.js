@@ -37,8 +37,20 @@ export class ProductPage extends BaseClass {
         this.menuButton = this.productPageValue.locator(
             "#react-burger-menu-btn"
         );
+        this.closeMenuButton = this.productPageValue.locator(
+            "#react-burger-cross-btn"
+        );
+        this.allItemsLink = this.productPageValue.locator(
+            "#inventory_sidebar_link"
+        );
+        this.aboutLink = this.productPageValue.locator(
+            "#about_sidebar_link"
+        );
         this.logoutLink = this.productPageValue.locator(
             "#logout_sidebar_link"
+        );
+        this.resetAppStateLink = this.productPageValue.locator(
+            "#reset_sidebar_link"
         );
     }
 
@@ -195,6 +207,18 @@ export class ProductPage extends BaseClass {
 
     async openCart() {
         await this.clickIt(this.cartIcon);
+    }
+
+    async openMenu() {
+        await this.clickIt(this.menuButton);
+    }
+
+    async closeMenu() {
+        await this.clickIt(this.closeMenuButton);
+    }
+
+    async resetAppState() {
+        await this.clickIt(this.resetAppStateLink);
     }
 
     async logout() {
