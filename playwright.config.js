@@ -1,4 +1,3 @@
-
 import { defineConfig, devices } from "@playwright/test";
 import { config } from "./config/configReader.js";
 
@@ -12,7 +11,7 @@ export default defineConfig({
   timeout: 60000,
 
   expect: {
-    timeout: 20000
+    timeout: 20000,
   },
 
   fullyParallel: false,
@@ -29,31 +28,34 @@ export default defineConfig({
     {
       name: "chromium",
       use: {
-        ...devices["Desktop Chrome"]
-      }
+        ...devices["Desktop Chrome"],
+      },
     },
-    // {
-    //   name: "firefox",
-    //   use: {
-    //     ...devices["Desktop Firefox"]
-    //   }
-    // },
-    // {
-    //   name: "webkit",
-    //   use: {
-    //     ...devices["Desktop Safari"]
-    //   }
-    // }
+    {
+      name: "firefox",
+      use: {
+        ...devices["Desktop Firefox"],
+      },
+    },
+    {
+      name: "webkit",
+      use: {
+        ...devices["Desktop Safari"],
+      },
+    },
   ],
 
   // Reporting
   reporter: [
     ["list"],
-    ["html", {
-      outputFolder: "playwright-report",
-      open: "never"
-    }],
-    ["allure-playwright"]
+    [
+      "html",
+      {
+        outputFolder: "playwright-report",
+        open: "never",
+      },
+    ],
+    ["allure-playwright"],
   ],
 
   // Shared browser settings
@@ -65,7 +67,7 @@ export default defineConfig({
 
     // Slow down browser actions for visual observation
     launchOptions: {
-      slowMo: isCI ? 0 : 0
+      slowMo: isCI ? 0 : 0,
     },
 
     actionTimeout: 10000,
@@ -74,6 +76,6 @@ export default defineConfig({
     // Failure evidence
     screenshot: "only-on-failure",
     video: "retain-on-failure",
-    trace: "retain-on-failure"
-  }
+    trace: "retain-on-failure",
+  },
 });
