@@ -63,7 +63,8 @@ export class ProductPage extends BaseClass {
             const priceText = (
                 await productCard.locator(".inventory_item_price").textContent()
             ).trim();
-            const priceMatch = priceText.match(/^\$(\d+\.\d{1,2})$/);
+           
+            const priceMatch = priceText.match(/^\$(\d+(?:\.\d{1,2})?)$/);
 
             if (!priceMatch) {
                 throw new Error(
