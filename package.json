@@ -21,6 +21,7 @@
     "test:chromium:headed:allure": "playwright test --project=chromium --headed && npm run allure:generate && npm run allure:open"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "^1.64.1",
     "allure": "^3.34.1",
     "allure-commandline": "^2.46.1",
