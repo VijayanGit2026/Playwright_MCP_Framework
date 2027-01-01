@@ -331,19 +331,18 @@ test("UI-14: checkout error alert and text", async ({
   });
 });
 
-test.skip(
-  ({ browserName }) =>
-    process.platform !== "win32" || browserName !== "chromium",
-  "UI-16 snapshots require win32 + chromium"
-);
-
 test("UI-16: standard-user screenshot baselines", async ({
   page,
+  browserName,
   loginPage,
   productPage,
   cartPage,
   checkoutPage
 }) => {
+  test.skip(
+    process.platform !== "win32" || browserName !== "chromium",
+    "UI-16 snapshots require win32 + chromium"
+  );
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await expect(page).toHaveScreenshot("ui16-login.png", {
@@ -358,7 +357,8 @@ test("UI-16: standard-user screenshot baselines", async ({
   await expect(page).toHaveURL(inventoryUrl);
   await expect(page).toHaveScreenshot("ui16-inventory.png", {
     fullPage: true,
-    animations: "disabled"
+    animations: "disabled",
+    mask: [page.locator('[data-test="footer-copy"]')]
   });
 
   await productPage.addBackpackToCart();
@@ -367,7 +367,8 @@ test("UI-16: standard-user screenshot baselines", async ({
   await expect(page).toHaveURL(cartUrl);
   await expect(page).toHaveScreenshot("ui16-cart.png", {
     fullPage: true,
-    animations: "disabled"
+    animations: "disabled",
+    mask: [page.locator('[data-test="footer-copy"]')]
   });
 
   await cartPage.checkout();
@@ -381,6 +382,7 @@ test("UI-16: standard-user screenshot baselines", async ({
   await expect(page).toHaveURL(stepTwoUrl);
   await expect(page).toHaveScreenshot("ui16-overview.png", {
     fullPage: true,
-    animations: "disabled"
+    animations: "disabled",
+    mask: [page.locator('[data-test="footer-copy"]')]
   });
 });

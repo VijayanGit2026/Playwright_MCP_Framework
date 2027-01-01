@@ -598,6 +598,7 @@ test("CART-17: Verify cart contents remain consistent", async ({
 
   await expect(page).toHaveURL(/\/inventory\.html$/);
 
+  await expect(productPage.productNames).toHaveText(productData.names);
   const inventoryNames = await productPage.getDisplayedProductNames();
   const inventoryPrices = await productPage.getDisplayedProductPrices();
 
