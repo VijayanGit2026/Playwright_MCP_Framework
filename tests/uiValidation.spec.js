@@ -236,6 +236,7 @@ test("UI-06: key elements do not overlap or clip", async ({
   await login(page, loginPage);
   await page.setViewportSize({ width: 390, height: 844 });
 
+  await expect(page.locator(".app_logo")).toBeVisible();
   const metrics = await getLayoutMetrics(page);
   await expect(metrics.bodyScrollWidth).toBeLessThanOrEqual(
     metrics.documentClientWidth + 1
